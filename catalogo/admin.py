@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import CustomUser, Libro, Materia, Mensaje, Favorito, ContactoMensaje
+from .models import CustomUser, Libro, Materia, Mensaje, ContactoMensaje
 
 
 @admin.register(CustomUser)
@@ -45,11 +45,6 @@ class MensajeAdmin(admin.ModelAdmin):
     list_display = ['remitente', 'destinatario', 'libro', 'fecha_envio', 'leido']
     list_filter = ['leido', 'fecha_envio']
     search_fields = ['remitente__email', 'destinatario__email', 'contenido']
-
-
-@admin.register(Favorito)
-class FavoritoAdmin(admin.ModelAdmin):
-    list_display = ['usuario', 'libro', 'fecha_agregado']
 
 
 @admin.register(ContactoMensaje)

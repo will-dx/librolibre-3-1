@@ -96,27 +96,7 @@ class Mensaje(models.Model):
         return f'De: {self.remitente.nombre} → {self.destinatario.nombre}'
 
 
-class Favorito(models.Model):
-    usuario = models.ForeignKey(
-        CustomUser, on_delete=models.CASCADE,
-        related_name='favoritos',
-        verbose_name='usuario',
-    )
-    libro = models.ForeignKey(
-        Libro, on_delete=models.CASCADE,
-        related_name='favoritos',
-        verbose_name='libro',
-    )
-    fecha_agregado = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        verbose_name = 'favorito'
-        verbose_name_plural = 'favoritos'
-        unique_together = ['usuario', 'libro']
-        ordering = ['-fecha_agregado']
-
-    def __str__(self):
-        return f'{self.usuario.nombre} → {self.libro.titulo}'
 
 
 class ContactoMensaje(models.Model):
