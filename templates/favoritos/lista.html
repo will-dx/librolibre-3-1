@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Mis Favoritos{% endblock %}
+{% block content %}
+<h2>Mis libros favoritos</h2>
+{% if favoritos %}
+  <ul class="favoritos-lista">
+  {% for fav in favoritos %}
+    <li>
+      <a href="{% url 'catalogo' %}">{{ fav.libro.titulo }}</a> – {{ fav.libro.autor }}
+      <a href="{% url 'favoritos_toggle' libro_id=fav.libro.id %}" class="remove-fav">Eliminar</a>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>No tienes libros favoritos.</p>
+{% endif %}
+{% endblock %}

@@ -3,7 +3,7 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q, Count
-from .models import CustomUser, Libro, Materia, Mensaje, ContactoMensaje
+from .models import CustomUser, Libro, Materia, Mensaje, ContactoMensaje, Favorito
 from .forms import (
     CustomUserCreationForm, CustomAuthenticationForm, LibroForm,
     MensajeForm, RespuestaMensajeForm, PerfilForm, CambioPasswordForm,
@@ -56,11 +56,10 @@ def logout_view(request):
 @login_required
 def catalogo_view(request):
     libros = Libro.objects.select_related('usuario', 'materia').all()
-    # No se usan favoritos en esta vista
-    favoritos_ids = []
+    favoritos_ids = Favorito.objects.filter(usuario=request.user).values_list('libro_id', flat=True)
     return render(request, 'catalogo.html', {
         'libros': libros,
-        'favoritos_ids': favoritos_ids,
+        'favoritos_ids': list(favoritos_ids),
         'active': 'catalogo',
     })
 
@@ -119,7 +118,21 @@ def eliminar_libro_view(request, libro_id):
     return redirect('perfil')
 
 
-# ─── MATERIAS ─────────────────────────────────────
+@login_required
+def favoritos_toggle(request, libro_id):
+    libro = get_object_or_404(Libro, id=libro_id)
+    fav, created = Favorito.objects.get_or_create(usuario=request.user, libro=libro)
+    if not created:
+        fav.delete()
+    return redirect(request.META.get('HTTP_REFERER', 'catalogo'))
+
+@login_required
+def favoritos_lista(request):
+    favoritos = Favorito.objects.filter(usuario=request.user).select_related('libro')
+    return render(request, 'favoritos/lista.html', {
+        'favoritos': favoritos,
+        'active': 'favoritos',
+    })
 
 def materias_lista(request):
     materias = Materia.objects.annotate(
